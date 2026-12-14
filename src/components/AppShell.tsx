@@ -10,6 +10,7 @@ import { AuthModal } from "./AuthModal";
 import { Avatar } from "./Avatar";
 import { Compass, Shelf, Plus, SignOut, Trophy } from "./icons";
 import { TechIcon } from "./TechIcon";
+import { SiteFooter } from "./SiteFooter";
 import { Logo } from "./Logo";
 import { PostPanel } from "./PostPanel";
 
@@ -88,7 +89,7 @@ export function AppShell({ user, topBuilders, githubMock, githubEnabled, childre
 
   return (
     <AppContext.Provider value={ctx}>
-      <div className="flex min-h-dvh flex-col">
+      <div id="top" className="flex min-h-dvh flex-col">
         <a href="#content" className="sr-only z-50 bg-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:p-3">Skip to content</a>
         <header className="pegboard sticky top-0 z-30 border-b border-white/10">
           <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-2 px-4 pt-3 sm:px-6 md:pt-0">
@@ -121,30 +122,7 @@ export function AppShell({ user, topBuilders, githubMock, githubEnabled, childre
 
         <main id="content" className={home ? "flex-1" : "mx-auto w-full max-w-[1180px] flex-1 px-4 pt-6 pb-16 sm:px-6 sm:pt-8"}>{children}</main>
 
-        <footer className="border-t border-divider">
-          <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 py-7 text-sm text-muted-2 sm:px-6">
-            <Link href="/" aria-label="Buildshelf home" className="flex"><Logo size={23} /></Link>
-            <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 max-sm:order-last">
-              <Link href="/explore" className="text-muted-2 hover:text-accent">Explore</Link>
-              <Link href="/connect" className="text-muted-2 hover:text-accent">Connect</Link>
-              <Link href="/feed" className="text-muted-2 hover:text-accent">Ship or skip</Link>
-              <Link href="/#how" className="text-muted-2 hover:text-accent">How it works</Link>
-              <Link href="/about" className="text-muted-2 hover:text-accent">About</Link>
-            </nav>
-            {topBuilders.length > 0 && (
-              <div className="flex items-center gap-2.5 max-[360px]:hidden">
-                <span className="hidden text-muted-3 lg:inline">Active builders</span>
-                <div className="flex">
-                  {topBuilders.map((b, k) => (
-                    <Link key={b.id} href={`/u/${b.handle}`} aria-label={`@${b.handle}`} title={`@${b.handle}`} className={k ? "-ml-1.5" : ""}>
-                      <Avatar handle={b.handle} url={b.avatarUrl} size={24} ring="#0b0b0c" />
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </footer>
+        <SiteFooter builders={topBuilders} />
 
         {postOpen && (
           <PostPanel
