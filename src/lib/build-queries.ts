@@ -1,6 +1,10 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
+import { onShelf } from "./collaboration";
 import { db } from "./db";
+
+const builder = { handle: true, avatarUrl: true } as const;
+const partnerSelect = { acceptedAt: true, user: { select: builder } } as const;
 
 const cardSelect = {
   id: true,
@@ -12,7 +16,8 @@ const cardSelect = {
   stack: true,
   tokensBurned: true,
   updatedAt: true,
-  user: { select: { handle: true, avatarUrl: true } },
+  user: { select: builder },
+  collaboration: { select: partnerSelect },
   shots: { select: { url: true }, orderBy: { position: "asc" }, take: 1 },
   _count: { select: { shots: true, updates: true } },
 } satisfies Prisma.BuildSelect;
@@ -30,6 +35,7 @@ export type BuildCardData = {
   tokensBurned: bigint | null;
   updatedAt: Date;
   handle: string;
+  partner: { handle: string; avatarUrl: string | null } | null;
   avatarUrl: string | null;
   cover: string | null;
   shotCount: number;
@@ -55,6 +61,7 @@ const toCard = (b: CardRow): BuildCardData => ({
   tokensBurned: b.tokensBurned,
   updatedAt: b.updatedAt,
   handle: b.user.handle,
+  partner: b.collaboration?.acceptedAt ? b.collaboration.user : null,
   avatarUrl: b.user.avatarUrl,
   cover: previewCover(b.title, b.shots[0]?.url),
   shotCount: b._count.shots,
@@ -74,10 +81,12 @@ export async function getExplore(opts: { tool?: string; stack?: string; status?:
       WHERE visibility = 'public' AND strpos(lower(label), lower(${opts.q})) > 0`;
     const names = labels.map(row => row.label);
     const contains = opts.q.replace(/[\\%_]/g, "\\$&");
+    const handle = { contains: contains.replace(/^@(?=.)/, ""), mode: "insensitive" as const };
     where.OR = [
       { title: { contains, mode: "insensitive" } },
       { tagline: { contains, mode: "insensitive" } },
-      { user: { handle: { contains: contains.replace(/^@(?=.)/, ""), mode: "insensitive" } } },
+      { user: { handle } },
+      { collaboration: { acceptedAt: { not: null }, user: { handle } } },
       { stack: { hasSome: names } }, { madeWith: { hasSome: names } },
     ];
   }
@@ -97,7 +106,7 @@ export async function getToolCounts(limit = 8) {
 }
 
 export async function getMyBuilds(userId: string) {
-  const rows = await db.build.findMany({ where: { userId }, select: cardSelect, orderBy: { updatedAt: "desc" } });
+  const rows = await db.build.findMany({ where: onShelf(userId), select: cardSelect, orderBy: { updatedAt: "desc" } });
   return rows.map(toCard);
 }
 
@@ -106,27 +115,30 @@ export async function getProfile(handle: string, viewerId: string | null) {
   if (!user) return null;
   const own = viewerId === user.id;
   const rows = await db.build.findMany({
-    where: { userId: user.id, ...(own ? {} : { visibility: "public" }) },
+    where: { ...onShelf(user.id), ...(own ? {} : { visibility: "public" }) },
     select: cardSelect,
     orderBy: { updatedAt: "desc" },
   });
   return { user, own, builds: rows.map(toCard) };
 }
 
-/** A build with everything for its page. Private builds are visible only to their owner. */
+/** A build with everything for its page. Private builds require accepted membership. */
 export async function getBuild(id: string, viewerId: string | null) {
   const b = await db.build.findUnique({
     where: { id },
     include: {
       user: { select: { id: true, handle: true, avatarUrl: true } },
+      collaboration: { select: { id: true, userId: true, ...partnerSelect } },
       shots: { orderBy: { position: "asc" } },
-      updates: { orderBy: { createdAt: "desc" }, take: 50 },
+      updates: { include: { author: { select: { handle: true } } }, orderBy: { createdAt: "desc" }, take: 50 },
     },
   });
   if (!b) return null;
   const own = viewerId === b.userId;
-  if (b.visibility !== "public" && !own) return null;
-  return { ...b, own };
+  const partner = b.collaboration?.acceptedAt ? b.collaboration.user : null;
+  const canEdit = own || (!!partner && viewerId === b.collaboration?.userId);
+  if (b.visibility !== "public" && !canEdit) return null;
+  return { ...b, collaboration: canEdit ? b.collaboration : null, own, canEdit, partner };
 }
 
 export type FullBuild = NonNullable<Awaited<ReturnType<typeof getBuild>>>;
@@ -138,9 +150,13 @@ export async function getActiveBuilders(n = 6) {
     orderBy: { updatedAt: "desc" },
     distinct: ["userId"],
     take: n,
-    select: { user: { select: { id: true, handle: true, avatarUrl: true } } },
+    select: {
+      user: { select: { id: true, ...builder } },
+      collaboration: { select: { acceptedAt: true, user: { select: { id: true, ...builder } } } },
+    },
   });
-  return rows.map((r) => r.user);
+  const people = rows.flatMap(r => r.collaboration?.acceptedAt ? [r.user, r.collaboration.user] : [r.user]);
+  return Array.from(new Map(people.map(person => [person.id, person])).values()).slice(0, n);
 }
 
 export function getTokens(userId: string) {

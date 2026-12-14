@@ -28,7 +28,7 @@ export type FormBuild = {
 const input = "w-full rounded-lg border border-board-line bg-card px-3 py-2.5 text-[15px] outline-none focus:border-accent";
 const label = "mb-1.5 block text-sm font-semibold";
 
-export function BuildForm({ build }: { build?: FormBuild }) {
+export function BuildForm({ build, owner = true, shared }: { build?: FormBuild; owner?: boolean; shared?: boolean }) {
   const router = useRouter();
   const { toast, user } = useApp();
   const [busy, start] = useTransition();
@@ -46,20 +46,26 @@ export function BuildForm({ build }: { build?: FormBuild }) {
     repoUrl: build?.repoUrl ?? "",
     artifactUrl: build?.artifactUrl ?? "",
   });
+  const [saved, setSaved] = useState(f);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setErr("");
     const { tokensBurned, ...fields } = f;
-    const data: BuildInput = { ...fields };
-    if (tokensBurned !== (build?.tokensBurned?.toString() ?? "")) {
+    // An open editor must not overwrite unrelated changes made by a cofounder.
+    const data: BuildInput = build ? Object.fromEntries(
+      Object.entries(fields).filter(([key, value]) => JSON.stringify(saved[key as keyof typeof fields]) !== JSON.stringify(value)),
+    ) : fields;
+    if (!owner) delete data.visibility;
+    if (tokensBurned !== saved.tokensBurned) {
       data.tokensBurned = tokensBurned === "" ? null : Number(tokensBurned);
     }
+    if (build && !Object.keys(data).length) return toast("No changes to save");
     start(async () => {
       const r = build ? await updateBuild(build.id, data) : await createBuild(data);
       if (r.error) return setErr(r.error);
-      if (build) toast("Saved");
+      if (build) { setSaved(f); toast("Saved"); }
       else if ("id" in r) router.push(`/shelf/${r.id}?created=1`);
     });
   };
@@ -133,20 +139,20 @@ export function BuildForm({ build }: { build?: FormBuild }) {
         ))}
       </div>
 
-      <label className="flex items-start gap-2.5 rounded-lg border border-border bg-card p-3">
+      {owner ? <label className="flex items-start gap-2.5 rounded-lg border border-border bg-card p-3">
         <input type="checkbox" className="mt-1 accent-accent" checked={f.visibility === "public"} onChange={(e) => set("visibility", e.target.checked ? "public" : "private")} />
         <span>
           <span className="block text-[15px] font-semibold">Public</span>
-          <span className="block text-sm text-muted-2">Show on your profile and in Explore.</span>
+          <span className="block text-sm text-muted-2">Show on {shared ? "both profiles" : "your profile"} and in Explore.</span>
         </span>
-      </label>
+      </label> : <p className="text-sm text-muted-2">Only the owner can change visibility or delete the project.</p>}
 
       {err && <p role="alert" className="m-0 text-sm text-urgent">{err}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <button disabled={busy} className="rounded-md bg-accent px-5 py-2.5 text-[15px] font-semibold text-ink hover:bg-accent-hover disabled:opacity-60">
           {busy ? "Saving…" : build ? "Save changes" : "Create build"}
         </button>
-        {build && (
+        {owner && build && (
           <button type="button" disabled={busy} onClick={remove} className="ml-auto p-0 text-sm text-urgent underline">
             Delete build
           </button>

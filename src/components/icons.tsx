@@ -97,3 +97,9 @@ export const Search = ({ size, className }: P) => (
 export const SignOut = ({ size, className }: P) => (
   <svg {...stroke(size)} className={className}><path d="M6.5 2H2v12h4.5M6 8h8m-3-3 3 3-3 3" /></svg>
 );
+
+export const People = ({ size, className }: P) => (
+  <svg {...stroke(size, 1.4)} className={className}>
+    <circle cx="6" cy="5" r="2.7" /><path d="M1 14v-1a4 4 0 0 1 4-3h2a4 4 0 0 1 4 3v1M11 2.5a2.7 2.7 0 0 1 0 5.1M12 10a4 4 0 0 1 3 4" />
+  </svg>
+);

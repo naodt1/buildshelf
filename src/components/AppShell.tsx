@@ -16,7 +16,7 @@ import { PostPanel } from "./PostPanel";
 
 type Builder = { id: string; handle: string; avatarUrl: string | null };
 
-export function AppShell({ user, topBuilders, githubMock, githubEnabled, children }: { user: PublicUser | null; topBuilders: Builder[]; githubMock: boolean; githubEnabled: boolean; children: React.ReactNode }) {
+export function AppShell({ user, invites, topBuilders, githubMock, githubEnabled, children }: { user: PublicUser | null; invites: number; topBuilders: Builder[]; githubMock: boolean; githubEnabled: boolean; children: React.ReactNode }) {
   const router = useRouter();
   const home = usePathname() === "/";
   const [me, setMe] = useState(user);
@@ -96,7 +96,7 @@ export function AppShell({ user, topBuilders, githubMock, githubEnabled, childre
             <Link href="/" className="flex text-white no-underline hover:text-white" aria-label="Buildshelf home">
               <Logo />
             </Link>
-            <TopNav goShelf={goShelf} />
+            <TopNav invites={invites} goShelf={goShelf} />
             <div className="flex items-center gap-2 sm:gap-4">
               {me ? (
                 <>
@@ -162,7 +162,7 @@ export function AppShell({ user, topBuilders, githubMock, githubEnabled, childre
   );
 }
 
-function TopNav({ goShelf }: { goShelf: () => void }) {
+function TopNav({ goShelf, invites }: { invites: number; goShelf: () => void }) {
   const path = usePathname();
   const active = path.split("/")[1];
   const current = (group: string[]) => group.includes(active) ? "page" as const : undefined;
@@ -170,7 +170,7 @@ function TopNav({ goShelf }: { goShelf: () => void }) {
   return (
     <nav aria-label="Main" className="order-last flex w-full items-center justify-between gap-2 whitespace-nowrap sm:gap-5 md:order-none md:w-auto lg:gap-7">
       <Link href="/explore" className={link} aria-current={current(["explore","b","u"])}><Compass />Explore</Link>
-      <button onClick={goShelf} className={link} aria-current={current(["shelf"])}><Shelf />My shelf</button>
+      <button onClick={goShelf} className={link} aria-current={current(["shelf"])}><Shelf /><span className="relative">My shelf{invites > 0 && <span title="Pending invitations" className="absolute -top-0.5 -right-2 size-1.5 rounded-full bg-accent"><span className="sr-only">, {invites} pending</span></span>}</span></button>
       <Link href="/connect" className={link} aria-current={current(["connect"])}><TechIcon name="Claude" size={17} />Connect</Link>
       <Link href="/feed" className={link} aria-current={current(["feed","c","me","leaderboards"])}><Trophy />Ship or skip</Link>
     </nav>

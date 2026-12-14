@@ -24,12 +24,12 @@ export function BuildCard({ b, showAuthor = true }: { b: BuildCardData; showAuth
           <TokensBurned total={b.tokensBurned} compact />
         </div>
         <div className="flex items-center gap-2 border-t border-divider pt-2.5 text-[13px] text-muted-3">
-          {showAuthor && (
-            <Link href={`/u/${b.handle}`} className="relative flex min-w-0 items-center gap-1.5 font-semibold text-muted no-underline hover:text-accent">
-              <Avatar handle={b.handle} url={b.avatarUrl} size={18} />
-              <span className="truncate">@{b.handle}</span>
+          {showAuthor && (b.partner ? [b, b.partner] : [b]).map(person => (
+            <Link key={person.handle} href={`/u/${person.handle}`} title={`@${person.handle}`} className="relative flex min-w-0 items-center gap-1.5 font-semibold text-muted no-underline hover:text-accent">
+              <Avatar handle={person.handle} url={person.avatarUrl} size={18} />
+              <span className="truncate">@{person.handle}</span>
             </Link>
-          )}
+          ))}
           <span>{statusLabel(b.status)}</span>
           <span className="tabular ml-auto shrink-0">{agoShort(b.updatedAt)}</span>
         </div>

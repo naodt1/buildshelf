@@ -11,6 +11,12 @@ connect it once, then say "save this to my Buildshelf".
 
 **Stack:** Next.js 16 (App Router, server actions) · Tailwind v4 · Prisma 6 + Postgres · cookie sessions + bcrypt · GitHub OAuth · Stripe Checkout.
 
+## Cofounders
+
+From My shelf, open Edit build and invite one existing builder by username. Invitations appear on the recipient’s shelf with the project title and inviter. Accepting grants edit access, including screenshots and progress updates, through the site and MCP. Published projects appear on both profiles and in Explore. Only the original owner can change visibility, invite or remove a cofounder, or delete the project. The cofounder can leave from Edit build. Changes to different fields are saved independently. If both people edit the same field, the most recent save wins.
+
+After applying migrations, run the integration test against a local test database with `node --env-file=.env --conditions=react-server --import tsx --test tests/collaboration.test.ts`.
+
 ## Run locally
 
 ```bash

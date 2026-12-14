@@ -7,11 +7,11 @@ import { dateLabel } from "@/lib/format";
 import { useApp } from "./AppContext";
 import { Prose } from "./Prose";
 
-type Update = { id: string; body: string; createdAt: Date };
+type Update = { author: { handle: string } | null; id: string; body: string; createdAt: Date };
 
 /** The progress log. Owners get a composer and delete buttons. */
-export function UpdateLog({ buildId, updates, editable }: { buildId: string; updates: Update[]; editable?: boolean }) {
-  const { toast } = useApp();
+export function UpdateLog({ buildId, updates, editable, owner }: { buildId: string; updates: Update[]; editable?: boolean; owner?: boolean }) {
+  const { toast, user } = useApp();
   const [busy, start] = useTransition();
   const [text, setText] = useState("");
 
@@ -46,7 +46,8 @@ export function UpdateLog({ buildId, updates, editable }: { buildId: string; upd
             <div className="min-w-0 flex-1">
               <div className="mb-0.5 flex items-center gap-2 font-mono text-xs text-muted-3">
                 {dateLabel(u.createdAt)}
-                {editable && (
+                {u.author && <span className="truncate">@{u.author.handle}</span>}
+                {editable && (owner || (user && user.handle === u.author?.handle)) && (
                   <button type="button" disabled={busy} onClick={() => start(async () => toast((await deleteBuildUpdate(u.id)).error ?? "Removed"))} className="ml-auto p-0 font-sans text-xs text-muted-3 underline hover:text-urgent">
                     Delete
                   </button>

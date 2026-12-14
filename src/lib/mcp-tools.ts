@@ -1,7 +1,8 @@
 import "server-only";
 import type { User } from "@prisma/client";
-import { addShot, logUpdate, ownBuild, saveBuild } from "./build-ops";
+import { addShot, logUpdate, editableBuild, saveBuild } from "./build-ops";
 import { AI_TOOLS, BuildError, LIMITS, STATUSES, type BuildInput } from "./builds";
+import { onShelf } from "./collaboration";
 import { db } from "./db";
 import { createApiToken, sweepTickets } from "./tokens";
 
@@ -11,7 +12,7 @@ When the user asks to save, add, update or log a project on their shelf / Builds
 2. Call save_build with what you know: a short title, a one-line tagline, a description of what it does and how it works (markdown: short paragraphs, "- " bullets), its status, the AI tools used to build it (made_with, e.g. "Claude Code") and the stack (frameworks, APIs, databases, MCP servers). Include links you know of (live_url, repo_url, artifact_url).
 3. Screenshots: if you can capture the running app (browser or simulator screenshot tools, or a screenshot command), save PNG/JPG files and upload them. Preferred: call get_upload_command and run the curl command it returns with the file path(s). Alternative for small images: add_screenshot with base64 data. Put the best overview shot first (cover: true).
 4. Call add_update with a short summary of what changed in this session.
-Builds are private unless the user asks to publish/make public; then set visibility "public". Never publish without being asked. Reply with the build's link when done.`;
+Builds are private unless the user asks to publish/make public; then set visibility "public". Never publish without being asked. For cofounder builds, omit visibility. Only the owner can publish. Reply with the build's link when done.`;
 
 type Json = Record<string, unknown>;
 type Tool = {
@@ -54,14 +55,14 @@ export const TOOLS: Tool[] = [
     async run(user, a, { origin }) {
       const q = typeof a.query === "string" ? a.query.trim() : "";
       const rows = await db.build.findMany({
-        where: { userId: user.id, ...(q ? { title: { contains: q, mode: "insensitive" } } : {}) },
+        where: { ...onShelf(user.id), ...(q ? { title: { contains: q, mode: "insensitive" } } : {}) },
         orderBy: { updatedAt: "desc" },
         take: 100,
-        select: { id: true, title: true, tagline: true, status: true, visibility: true, tokensBurned: true, updatedAt: true, _count: { select: { shots: true } } },
+        select: { id: true, userId: true, title: true, tagline: true, status: true, visibility: true, tokensBurned: true, updatedAt: true, _count: { select: { shots: true } } },
       });
       if (!rows.length) return q ? `No builds matching "${q}".` : "The shelf is empty. Use save_build to add the first one.";
       return JSON.stringify(
-        rows.map((b) => ({ id: b.id, title: b.title, tagline: b.tagline, status: b.status, visibility: b.visibility, tokens_burned: b.tokensBurned == null ? null : Number(b.tokensBurned), screenshots: b._count.shots, updated: b.updatedAt.toISOString(), url: buildUrl(origin, b.id) })),
+        rows.map((b) => ({ id: b.id, role: b.userId === user.id ? "owner" : "cofounder", title: b.title, tagline: b.tagline, status: b.status, visibility: b.visibility, tokens_burned: b.tokensBurned == null ? null : Number(b.tokensBurned), screenshots: b._count.shots, updated: b.updatedAt.toISOString(), url: buildUrl(origin, b.id) })),
         null,
         1,
       );
@@ -116,7 +117,7 @@ export const TOOLS: Tool[] = [
     inputSchema: { type: "object", properties: { build_id: str("Build id") }, required: ["build_id"] },
     async run(user, a, { origin }) {
       const id = idArg(a);
-      await ownBuild(user.id, id);
+      await editableBuild(user.id, id);
       await sweepTickets();
       const { token } = await createApiToken(user.id, "Upload ticket", { scope: `upload:${id}`, ttlMs: 30 * 60_000 });
       return [

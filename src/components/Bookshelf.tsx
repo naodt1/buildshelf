@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { BuildCardData } from "@/lib/build-queries";
 import { StackLogos, TokensBurned } from "./BuildMeta";
 import { Cover } from "./Cover";
-import { Lock } from "./icons";
+import { Lock, People } from "./icons";
 import { statusLabel } from "@/lib/builds";
 import styles from "./Shelf.module.css";
 
 /** Each row shares a ledge. Unlike the home carousel, every project stays in reading order. */
-export function Bookshelf({ builds, empty, manage }: { manage?: boolean; builds: BuildCardData[]; empty: React.ReactNode }) {
+export function Bookshelf({ builds, empty, manage, handle }: { handle: string; manage?: boolean; builds: BuildCardData[]; empty: React.ReactNode }) {
   if (!builds.length) return <>{empty}</>;
   return (
     <ul className={styles.collection} data-count={Math.min(4, builds.length)} aria-label="All projects">
@@ -30,6 +30,11 @@ export function Bookshelf({ builds, empty, manage }: { manage?: boolean; builds:
             {(b.tagline || b.title.length > 16) && <Link href={`/b/${b.id}`} className="mt-1.5 line-clamp-2 text-sm leading-snug text-pretty text-muted-2 no-underline hover:text-accent">
               {b.title.length > 16 ? b.title : b.tagline}
             </Link>}
+            {b.partner && (
+              <Link href={`/u/${handle === b.handle ? b.partner.handle : b.handle}`} className="mt-2 inline-flex max-w-full items-center gap-1.5 text-sm text-muted hover:text-accent">
+                <People size={15} className="shrink-0 text-accent" /><span className="truncate">with @{handle === b.handle ? b.partner.handle : b.handle}</span>
+              </Link>
+            )}
             {manage && <Link href={`/shelf/${b.id}`} aria-label={`Edit ${b.title}`} className="mt-2 py-1 text-sm font-semibold text-accent hover:underline">Edit build</Link>}
           </div>
         </li>

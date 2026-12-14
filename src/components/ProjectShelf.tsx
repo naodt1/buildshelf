@@ -7,7 +7,7 @@ import { Cover } from "./Cover";
 import { ChevronRight } from "./icons";
 import styles from "./Shelf.module.css";
 
-type Book = Pick<BuildCardData, "id" | "title" | "handle" | "cover" | "tagline" | "stack">;
+type Book = Pick<BuildCardData, "id" | "title" | "handle" | "cover" | "tagline" | "stack" | "partner">;
 
 export function ProjectShelf({ books }: { books: Book[] }) {
   const [index, setIndex] = useState(0);
@@ -57,14 +57,14 @@ export function ProjectShelf({ books }: { books: Book[] }) {
             <Link
               key={b.id}
               href={`/b/${b.id}`}
-              aria-label={`${b.title} by @${b.handle}${b.tagline ? ". " + b.tagline : ""}`}
+              aria-label={`${b.title} by @${b.handle}${b.partner ? " & @" + b.partner.handle : ""}${b.tagline ? ". " + b.tagline : ""}`}
               draggable={false}
               className={styles.volume}
               data-distance={Math.abs(slot)}
               style={{ "--slot": slot, "--delay": `${i * 75}ms` } as CSSProperties}
             >
               <span className={styles.binding}>
-                <span className={styles.face}><Cover stack={b.stack} src={b.cover} title={b.title} handle={b.handle} book /></span>
+                <span className={styles.face}><Cover stack={b.stack} src={b.cover} title={b.title} handle={b.handle} partner={b.partner?.handle} book /></span>
               </span>
             </Link>
           );

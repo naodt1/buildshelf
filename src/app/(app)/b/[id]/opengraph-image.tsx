@@ -30,7 +30,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
               <div key={t} style={{ display: "flex", fontSize: 20, fontWeight: 700, padding: "6px 14px", borderRadius: 999, border: `2px solid ${C.border}`, color: C.muted }}>{t}</div>
             ))}
           </div>
-          {b && <div style={{ display: "flex", fontSize: 22, color: C.muted, marginTop: 18 }}>{`@${b.user.handle}`}</div>}
+          {b && <div style={{ display: "flex", fontSize: 22, color: C.muted, marginTop: 18 }}>{b.partner ? `@${b.user.handle} & @${b.partner.handle}` : `@${b.user.handle}`}</div>}
         </div>
         <div style={{ display: "flex", flex: 1, alignItems: "center", paddingLeft: 48 }}>
           <div style={{ display: "flex", width: 632, height: 470, background: "#fff", border: `2px solid ${C.border}`, borderRight: "none", borderRadius: "20px 0 0 20px", overflow: "hidden", flexDirection: "column" }}>

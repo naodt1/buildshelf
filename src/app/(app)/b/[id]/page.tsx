@@ -20,9 +20,10 @@ const load = cache(async (id: string) => getBuild(id, (await getUser())?.id ?? n
 export async function generateMetadata({ params }: PageProps<"/b/[id]">): Promise<Metadata> {
   const b = await load((await params).id);
   if (!b) return { title: "Not found", robots: { index: false } };
-  const description = b.tagline ?? `${b.title} by @${b.user.handle}${b.madeWith.length ? `, built with ${b.madeWith.join(", ")}` : ""}.`;
+  const byline = b.partner ? `@${b.user.handle} & @${b.partner.handle}` : `@${b.user.handle}`;
+  const description = b.tagline ?? `${b.title} by ${byline}${b.madeWith.length ? `, built with ${b.madeWith.join(", ")}` : ""}.`;
   return {
-    title: `${b.title} by @${b.user.handle}`,
+    title: `${b.title} by ${byline}`,
     description,
     alternates: { canonical: `/b/${b.id}` },
     openGraph: { title: b.title, description, type: "article", url: `/b/${b.id}` },
@@ -35,6 +36,7 @@ export default async function BuildPage({ params }: PageProps<"/b/[id]">) {
   const b = await load((await params).id);
   if (!b) notFound();
 
+  const builders = b.partner ? [b.user, b.partner] : [b.user];
   const cover = previewCover(b.title, b.shots[0]?.url);
   const shots = cover && cover !== b.shots[0]?.url
     ? [{ id: "homepage", url: cover, caption: "Homepage" }, ...b.shots]
@@ -47,12 +49,14 @@ export default async function BuildPage({ params }: PageProps<"/b/[id]">) {
 
   return (
     <article className="mx-auto max-w-[1080px] pt-1 md:pt-3">
-      {b.own && <OwnerBar id={b.id} visibility={b.visibility} />}
+      {b.canEdit && <OwnerBar id={b.id} visibility={b.visibility} owner={b.own} shared={!!b.partner} />}
       <header className="mb-5">
         <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-3">
-          <Link href={`/u/${b.user.handle}`} className="flex items-center gap-2 font-semibold text-board-text no-underline hover:text-accent">
-            <Avatar handle={b.user.handle} url={b.user.avatarUrl} size={27} />@{b.user.handle}
-          </Link>
+          {builders.map(person => (
+            <Link key={person.handle} href={`/u/${person.handle}`} className="flex min-w-0 items-center gap-2 font-semibold text-board-text no-underline hover:text-accent">
+              <Avatar handle={person.handle} url={person.avatarUrl} size={27} /><span className="truncate">@{person.handle}</span>
+            </Link>
+          ))}
           <span aria-hidden>·</span>
           <time dateTime={b.updatedAt.toISOString()}>{dateLabel(b.updatedAt)}</time>
         </div>
@@ -87,7 +91,7 @@ export default async function BuildPage({ params }: PageProps<"/b/[id]">) {
           ) : (
             <>
               <Cover stack={b.stack} title={b.title} handle={b.user.handle} src={null} className="rounded-[16px]" />
-              {b.own && <Link href={`/shelf/${b.id}`} className="mt-4 inline-block text-sm font-semibold text-accent hover:text-accent-hover">+ Add screenshots</Link>}
+              {b.canEdit && <Link href={`/shelf/${b.id}`} className="mt-4 inline-block text-sm font-semibold text-accent hover:text-accent-hover">+ Add screenshots</Link>}
             </>
           )}
         </div>
@@ -102,11 +106,16 @@ export default async function BuildPage({ params }: PageProps<"/b/[id]">) {
             <dt>Started</dt><dd>{dateLabel(b.createdAt)}</dd>
             {b.publishedAt && <><dt>Published</dt><dd>{dateLabel(b.publishedAt)}</dd></>}
           </dl>
-          <Link href={`/u/${b.user.handle}`} className="group flex items-center gap-3 text-[15px] font-semibold no-underline hover:text-accent">
-            <Avatar handle={b.user.handle} url={b.user.avatarUrl} size={36} />
-            <span>@{b.user.handle}&apos;s shelf</span>
-            <ArrowRight size={17} className="ml-auto shrink-0 transition-transform group-hover:translate-x-1" />
-          </Link>
+          <div className="grid gap-4">
+            {b.partner && <h2 className="text-xl font-bold tracking-tight">Cofounders</h2>}
+            {builders.map(person => (
+              <Link key={person.handle} href={`/u/${person.handle}`} className="group flex items-center gap-3 text-[15px] font-semibold no-underline hover:text-accent">
+                <Avatar handle={person.handle} url={person.avatarUrl} size={36} />
+                <span>@{person.handle}&apos;s shelf</span>
+                <ArrowRight size={17} className="ml-auto shrink-0 transition-transform group-hover:translate-x-1" />
+              </Link>
+            ))}
+          </div>
         </aside>
       </div>
       {b.updates.length > 0 && (

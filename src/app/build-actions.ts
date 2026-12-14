@@ -2,8 +2,9 @@
 
 import { refresh } from "next/cache";
 import { getUser } from "@/lib/auth";
-import { BuildError, logUpdate, makeCover, ownBuild, removeBuild, removeShot, saveBuild } from "@/lib/build-ops";
+import { BuildError, logUpdate, makeCover, removeBuild, removeShot, saveBuild } from "@/lib/build-ops";
 import type { BuildInput } from "@/lib/builds";
+import { changePartner, invitePartner, onShelf, type PartnerAction } from "@/lib/collaboration";
 import { db } from "@/lib/db";
 import { createApiToken } from "@/lib/tokens";
 
@@ -56,10 +57,11 @@ export async function addBuildUpdate(id: string, body: string) {
 
 export async function deleteBuildUpdate(updateId: string) {
   return run(async (uid) => {
-    const u = await db.buildUpdate.findUnique({ where: { id: updateId }, select: { buildId: true } });
-    if (!u) throw new BuildError("Update not found");
-    await ownBuild(uid, u.buildId);
-    await db.buildUpdate.delete({ where: { id: updateId } });
+    if (typeof updateId !== "string") throw new BuildError("Invalid update");
+    const { count } = await db.buildUpdate.deleteMany({
+      where: { id: updateId, OR: [{ build: { userId: uid } }, { authorId: uid, build: onShelf(uid) }] },
+    });
+    if (!count) throw new BuildError("You can’t remove this update");
     refresh();
     return {};
   });
@@ -103,6 +105,23 @@ export async function saveBio(bio: string) {
   return run(async (uid) => {
     await db.user.update({ where: { id: uid }, data: { bio: bio.trim().slice(0, 160) || null } });
     refresh();
+    return {};
+  });
+}
+
+
+export async function inviteCofounder(buildId: string, handle: string) {
+  return run(async uid => {
+    await invitePartner(uid, buildId, handle);
+    refresh();
+    return {};
+  });
+}
+
+export async function respondToCollaboration(id: string, action: PartnerAction) {
+  return run(async uid => {
+    await changePartner(uid, id, action);
+    if (action !== "leave") refresh();
     return {};
   });
 }

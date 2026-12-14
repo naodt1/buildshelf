@@ -43,7 +43,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[handle]">) 
           <span className="sm:hidden"><ShareButton path={`/u/${user.handle}`} title={`@${user.handle}'s shelf`} label="Share shelf" compact /></span>
         </div>
       </header>
-      <Bookshelf builds={builds} empty={
+      <Bookshelf builds={builds} handle={user.handle} empty={
         <div className="py-24 text-center text-muted-2">
           {own ? <Link href="/shelf/new" className="font-semibold text-accent">Add your first build</Link> : "No public builds yet."}
         </div>

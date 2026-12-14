@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Invitation } from "@/components/Cofounder";
+import { incomingInvites } from "@/lib/collaboration";
 import { Bookshelf } from "@/components/Bookshelf";
 import { TechIcon } from "@/components/TechIcon";
 import { LoginPrompt } from "@/components/LoginPrompt";
@@ -13,7 +15,7 @@ export const metadata = { title: "My shelf", robots: { index: false, follow: fal
 export default async function ShelfPage({ searchParams }: PageProps<"/shelf">) {
   const user = await getUser();
   if (!user) return <LoginPrompt signup={(await searchParams).signup === "1"} title="My shelf" reason="Log in to see your shelf." />;
-  const builds = await getMyBuilds(user.id);
+  const [builds, invites] = await Promise.all([getMyBuilds(user.id), incomingInvites(user.id)]);
   const pub = builds.filter((b) => b.visibility === "public").length;
 
   return (
@@ -28,7 +30,10 @@ export default async function ShelfPage({ searchParams }: PageProps<"/shelf">) {
           View profile <ArrowRight />
         </Link>
       </header>
-      <Bookshelf builds={builds} manage empty={
+      {invites.map(invite => (
+        <Invitation key={invite.id} id={invite.id} handle={invite.build.user.handle} title={invite.build.title} />
+      ))}
+      <Bookshelf builds={builds} handle={user.handle} manage empty={
         <div className="mt-12 text-center">
           <Link href="/shelf/new" aria-label="Create your first build" className="mx-auto block max-w-[392px]"><BookPreview title="Your first build" stack={[]} handle={user.handle} /></Link>
           <div className="mt-12 flex flex-wrap items-center justify-center gap-6">

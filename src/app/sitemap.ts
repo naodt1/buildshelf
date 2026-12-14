@@ -10,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const [builds, people] = await Promise.all([
     db.build.findMany({ where: { visibility: "public" }, select: { id: true, updatedAt: true }, orderBy: { updatedAt: "desc" }, take: 5000 }),
-    db.user.findMany({ where: { builds: { some: { visibility: "public" } } }, select: { handle: true }, take: 5000 }),
+    db.user.findMany({ where: { OR: [{ builds: { some: { visibility: "public" } } }, { collaborations: { some: { acceptedAt: { not: null }, build: { visibility: "public" } } } }] }, select: { handle: true }, take: 5000 }),
   ]);
   const campaigns = await db.campaign.findMany({
     select: { id: true, createdAt: true, closesAt: true, status: true, projects: { select: { id: true } } },

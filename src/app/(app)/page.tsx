@@ -17,7 +17,7 @@ function shelfOrder(recent: BuildCardData[]) {
     const i = featured.indexOf(`${b.handle}/${b.title}`);
     return i < 0 ? 3 : i < 3 ? i : i + 1;
   };
-  return recent.slice().sort((a, b) => rank(a) - rank(b)).map(({ id, title, handle, cover, tagline, stack }) => ({ id, title, handle, cover, tagline, stack }));
+  return recent.slice().sort((a, b) => rank(a) - rank(b)).map(({ id, title, handle, cover, tagline, stack, partner }) => ({ id, title, handle, cover, tagline, stack, partner }));
 }
 
 export default async function Landing() {
@@ -60,7 +60,7 @@ export default async function Landing() {
                 <strong className="block truncate">{b.title}</strong>
                 <span className="block truncate">{b.tagline}</span>
               </span>
-              <span className="hidden truncate sm:block">@{b.handle}</span>
+              <span className="hidden truncate sm:block">@{b.handle}{b.partner && ` & @${b.partner.handle}`}</span>
               <span className="hidden items-center gap-3 md:flex">{b.madeWith.slice(0, 3).map(tool => <span key={tool} title={tool} aria-label={tool}><TechIcon name={tool} size={19} /></span>)}</span>
               <time dateTime={b.updatedAt.toISOString()}>{agoShort(b.updatedAt)}</time>
               <ArrowRight className="-rotate-45" size={18} />

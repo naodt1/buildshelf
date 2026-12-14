@@ -12,9 +12,9 @@ const editions = new Map([
   ["priya/Standup bot", "bot"],
 ]);
 
-type Props = { src: string | null; title: string; handle: string; className?: string; stack?: string[]; personal?: boolean; book?: boolean };
+type Props = { src: string | null; title: string; handle: string; partner?: string; className?: string; stack?: string[]; personal?: boolean; book?: boolean };
 
-export function Cover({ src, title, handle, className = "", stack = [], personal = false, book }: Props) {
+export function Cover({ src, title, handle, partner, className = "", stack = [], personal = false, book }: Props) {
   const edition = !src && editions.get(`${handle}/${title}`);
   const technology = stack.find(brandFor) ?? "";
   const palette = Array.from(title).reduce((sum, c) => sum * 31 + c.charCodeAt(0) >>> 0, 0) % 4;
@@ -41,7 +41,7 @@ export function Cover({ src, title, handle, className = "", stack = [], personal
           {!personal && (
             <span className={styles.byline}>
               <TechIcon name={technology} monochrome />
-              <span>@{handle}</span>
+              <span>@{handle}{partner && ` & @${partner}`}</span>
             </span>
           )}
           {personal && src === "/buildshelf-home.webp" && <Mark />}
