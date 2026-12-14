@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
   if (!token) return NextResponse.redirect(new URL("/feed?auth=failed", appUrl()));
 
   const profile = (await (
-    await fetch("https://api.github.com/user", { headers: { Authorization: `Bearer ${token}`, "User-Agent": "shiporskip" } })
+    await fetch("https://api.github.com/user", { headers: { Authorization: `Bearer ${token}`, "User-Agent": "buildshelf" } })
   ).json()) as GhProfile;
   const githubId = String(profile.id);
   const gh = { githubId, githubLogin: profile.login, githubToken: token, avatarUrl: profile.avatar_url };

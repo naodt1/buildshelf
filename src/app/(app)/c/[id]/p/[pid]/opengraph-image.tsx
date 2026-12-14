@@ -4,7 +4,7 @@ import { getCampaign } from "@/lib/queries";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
-export const alt = "Vote for this side project on ShipOrSkip";
+export const alt = "Vote for this side project on Buildshelf";
 
 export default async function Image({ params }: { params: Promise<{ id: string; pid: string }> }) {
   const { id, pid } = await params;

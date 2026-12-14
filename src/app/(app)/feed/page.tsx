@@ -2,7 +2,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
-import { ArrowUp, Grid } from "@/components/icons";
+import { ArrowUp, ChevronRight, Grid, Vote } from "@/components/icons";
+import { ShipTabs } from "@/components/ShipTabs";
+import { StartVoteButton } from "@/components/StartVoteButton";
 import { BoostedPill, TimePill } from "@/components/TimePill";
 import { getUser } from "@/lib/auth";
 import { getFeed, type Sort } from "@/lib/queries";
@@ -11,7 +13,7 @@ const LABELS: Record<Sort, string> = { hot: "Hot", new: "New", ending: "Ending s
 
 const DESC: Record<Sort, string> = {
   hot: "The side-project campaigns builders are voting on right now. Pick the one each maker should finish.",
-  new: "The newest side-project campaigns on ShipOrSkip. Be one of the first to vote.",
+  new: "The newest side-project campaigns on Buildshelf. Be one of the first to vote.",
   ending: "Side-project votes closing soon. Get your vote in before the builder commits.",
 };
 
@@ -30,50 +32,55 @@ export default async function FeedPage({ searchParams }: PageProps<"/feed">) {
   const items = await getFeed(sort, user?.id ?? null);
 
   return (
-    <>
-      <h1 className="m-0 mb-3.5 text-xl leading-tight font-bold">{LABELS[sort]}</h1>
+    <div className="mx-auto max-w-[820px]">
+      <ShipTabs />
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="display m-0 text-[clamp(34px,4vw,48px)]">Ship or skip?</h1>
+          <p className="mt-2 text-muted-2">Vote for the project each builder should finish.</p>
+        </div>
+        <StartVoteButton />
+      </div>
       <p className="sr-only">{DESC[sort]}</p>
-      <div className="overflow-hidden rounded-[10px] border border-border bg-white">
+      <div className="flex gap-6 border-b border-divider">
+        {(Object.keys(LABELS) as Sort[]).map((k) => (
+          <Link key={k} href={k === "hot" ? "/feed" : `/feed?sort=${k}`} className={`border-b-2 py-2.5 text-sm font-semibold no-underline ${sort === k ? "border-accent text-accent hover:text-accent" : "border-transparent text-muted-2 hover:text-foreground"}`}>
+            {LABELS[k]}
+          </Link>
+        ))}
+      </div>
+      <div className="divide-y divide-divider">
         {items.length === 0 && <p className="m-0 px-4 py-6 text-center text-sm text-muted-2">No open campaigns yet. Be the first to post.</p>}
-        {items.map((b, i) => (
+        {items.map(b => (
           <Link
             key={b.id}
             href={`/c/${b.id}`}
-            className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-white px-3.5 py-3.5 sm:gap-4 sm:px-4 text-left no-underline hover:bg-bg hover:text-ink ${i ? "border-t border-divider" : ""}`}
+            className="group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-5 text-left no-underline hover:text-foreground"
           >
             <span className="flex min-w-0 flex-col gap-1.5">
-              <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted-2">
+              <span className="flex flex-wrap items-center gap-3 text-[13px] text-muted-2">
                 <Avatar handle={b.handle} url={b.avatarUrl} />
                 <span>@{b.handle}</span>
                 <TimePill closesAt={b.closesAt} />
                 {b.boosted && <BoostedPill />}
               </span>
-              <span className="text-base leading-snug font-semibold">{b.title}</span>
-              <span className="flex items-center gap-4 text-[13px] text-muted-2">
+              <span className="text-lg leading-snug font-semibold tracking-tight transition-colors group-hover:text-accent [overflow-wrap:anywhere]">{b.title}</span>
+              <span className="truncate text-sm text-muted-2">{b.thumbs.map(t => t.name).join("  ·  ")}</span>
+              <span className="mt-1 flex items-center gap-4 text-[13px] text-muted-2">
                 <span title="Votes" className="flex items-center gap-[5px]"><ArrowUp size={14} />{b.total}</span>
                 <span title="Projects" className="flex items-center gap-[5px]"><Grid size={14} />{b.count}</span>
-                {b.voted && <span className="flex items-center gap-1 font-semibold text-green">✓ voted</span>}
+                {b.voted && !b.own && <span className="flex items-center gap-1 font-semibold text-link"><Vote size={14} /> Voted</span>}
               </span>
             </span>
             <span className="flex items-center">
-              {b.thumbs.slice(0, 3).map((t, k) =>
-                t.imageUrl ? (
-                  <img key={k} src={t.imageUrl} alt="" className={`h-10 w-10 rounded-lg border-2 border-white object-cover sm:h-[52px] sm:w-[52px] ${k ? "-ml-3 sm:-ml-3.5" : ""}`} />
-                ) : (
-                  <span key={k} className={`grid h-10 w-10 place-items-center rounded-lg border-2 border-white bg-fill text-sm font-bold text-muted-3 sm:h-[52px] sm:w-[52px] sm:text-base ${k ? "-ml-3 sm:-ml-3.5" : ""}`}>
-                    {t.name[0]?.toUpperCase()}
-                  </span>
-                ),
-              )}
-              {b.thumbs.length > 3 && (
-                <span className="-ml-3 grid h-10 w-10 place-items-center sm:-ml-3.5 sm:h-[52px] sm:w-[52px] rounded-lg border-2 border-white bg-border text-[13px] font-semibold text-muted">
-                  +{b.thumbs.length - 3}
-                </span>
-              )}
+              {b.thumbs.filter(t => t.imageUrl).slice(0, 3).map((t, k) => (
+                <img key={k} src={t.imageUrl!} alt="" className="-ml-2 hidden size-14 rounded-lg border-2 border-bg object-cover sm:block" />
+              ))}
+              <ChevronRight className="ml-1 text-muted-3 transition-transform group-hover:translate-x-1 group-hover:text-accent" size={19} />
             </span>
           </Link>
         ))}
       </div>
-    </>
+    </div>
   );
 }

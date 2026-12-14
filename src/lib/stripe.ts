@@ -29,7 +29,7 @@ export async function boostCheckoutUrl(campaignId: string, userId: string) {
         price_data: {
           currency: "usd",
           unit_amount: BOOST_PRICE_CENTS,
-          product_data: { name: `ShipOrSkip Boost · pinned ${BOOST_HOURS}h` },
+          product_data: { name: `Buildshelf Ship-or-Skip Boost · pinned ${BOOST_HOURS}h` },
         },
       },
     ],

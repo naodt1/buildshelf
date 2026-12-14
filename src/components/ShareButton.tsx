@@ -5,7 +5,7 @@ import { useApp } from "./AppContext";
 import { LinkIcon } from "./icons";
 
 /** Copies a share link (or opens the native share sheet on touch devices). */
-export function ShareButton({ path, title, compact, label }: { path: string; title?: string; compact?: boolean; label?: string }) {
+export function ShareButton({ path, title, compact, label, dark }: { path: string; title?: string; compact?: boolean; label?: string; dark?: boolean }) {
   const { toast } = useApp();
   const [copied, setCopied] = useState(false);
   const t = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -27,8 +27,12 @@ export function ShareButton({ path, title, compact, label }: { path: string; tit
       clearTimeout(t.current);
       t.current = setTimeout(() => setCopied(false), 2000);
     };
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, done);
-    else done();
+    try {
+      await navigator.clipboard.writeText(url);
+      done();
+    } catch {
+      window.prompt("Copy this link", url);
+    }
   };
 
   if (compact)
@@ -37,7 +41,7 @@ export function ShareButton({ path, title, compact, label }: { path: string; tit
         onClick={share}
         aria-label={label ?? "Share"}
         title={copied ? "Copied" : (label ?? "Share")}
-        className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border bg-white hover:border-green hover:text-green ${copied ? "border-green text-green" : "border-outline text-muted-2"}`}
+        className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border bg-card hover:border-foreground hover:text-link ${copied ? "border-accent-edge text-link" : "border-outline text-muted-2"}`}
       >
         <LinkIcon size={14} />
       </button>
@@ -46,7 +50,11 @@ export function ShareButton({ path, title, compact, label }: { path: string; tit
   return (
     <button
       onClick={share}
-      className="flex shrink-0 items-center gap-1.5 rounded-md border border-outline bg-white px-3 py-1.5 text-sm font-semibold hover:border-green hover:text-green"
+      className={
+        dark
+          ? "flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-board-line bg-card px-4 text-[15px] font-semibold text-white hover:border-accent hover:text-accent active:scale-95"
+          : "flex shrink-0 items-center gap-1.5 rounded-md border border-outline bg-card px-3 py-1.5 text-sm font-semibold hover:border-foreground"
+      }
     >
       <LinkIcon size={14} />
       {copied ? "Copied" : "Share"}

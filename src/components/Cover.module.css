@@ -1,0 +1,83 @@
+.cover {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  container-type: inline-size;
+  background: var(--paper);
+  color: var(--type);
+}
+.tile { aspect-ratio: 16/10; }
+.book { height: 100%; }
+.cover img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.book img { position: absolute; top: 38%; left: 11%; width: 82%; height: 50%; border-radius: 3cqw; object-position: top center; box-shadow: 0 3cqw 9cqw #0004; }
+
+.ring { --paper: #d7b4ff; --type: #291244; --x: 0.6%; --y: 1%; }
+.terrain { --paper: #08090b; --type: #c1ff24; --x: 50%; --y: 1%; }
+.sunset { --paper: #fd5904; --type: #fff3c8; --x: 99.4%; --y: 1%; }
+.tomato { --paper: #ffeaca; --type: #af2213; --x: 0.6%; --y: 99%; }
+.moon { --paper: #0025a8; --type: #fff2c6; --x: 50%; --y: 99%; }
+.bot { --paper: #7de8a9; --type: #0e392a; --x: 99.4%; --y: 99%; }
+.art {
+  position: absolute;
+  inset: 0;
+  background: url(/book-art.webp) var(--x) var(--y) / 306% 204% no-repeat;
+}
+.tile .art { top: -98%; height: 240%; }
+.tile.sunset .art { top: -84%; }
+.tile.bot .art { top: -82%; }
+.tile.terrain .art { top: -112%; }
+.label {
+  position: absolute;
+  top: 8%;
+  left: 9%;
+  right: 6%;
+  display: grid;
+  gap: 3cqw;
+  text-align: center;
+  font-size: 15cqw;
+  line-height: .96;
+  letter-spacing: -.035em;
+}
+.label b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-weight: 780;
+}
+.label .long { font-size: 10cqw; }
+.label span { font-size: 7cqw; font-weight: 550; letter-spacing: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.15; }
+.ring .label { font-size: 16cqw; }
+.terrain .label { font-family: var(--font-mono); text-align: left; left: 13%; top: 11%; font-size: 19cqw; }
+.terrain b::after { content: "_"; }
+.terrain .label span { color: #e7e8e4; }
+.sunset .label { font-size: 14cqw; text-transform: uppercase; letter-spacing: 0; top: 6%; }
+.sunset b { font-weight: 900; font-stretch: 96%; text-shadow: 0 1.4cqw #9a3214; }
+.sunset .label span { text-transform: none; text-shadow: 0 1px 3px #8f2300; }
+.tomato .label { font: bold italic 15cqw/.87 Georgia, serif; text-transform: capitalize; top: 4.5%; gap: 1.8cqw; }
+.tomato .label span { font-family: var(--font-sans); font-style: normal; text-transform: none; }
+.moon .label { font: 20cqw/1 Georgia, serif; }
+.moon .label span { font-family: var(--font-sans); }
+
+.print0 { --paper: #242328; --type: #ffca47; }
+.print1 { --paper: #dcdecd; --type: #064734; }
+.print2 { --paper: #812c30; --type: #ffd2be; }
+.print3 { --paper: #20417b; --type: #c3dcff; }
+
+.program { position: absolute; inset: 12% 0; display: grid; place-items: center; }
+.program svg:first-child { width: 45cqw; height: 45cqw; }
+.program svg:last-child { display: none; }
+.book .program { inset: 37% 0 6%; }
+.book .program svg:last-child { display: block; width: 66cqw; margin-left: 8cqw; }
+.book .label > svg { justify-self: center; width: 17cqw; height: 17cqw; fill: currentColor; }
+.amber { --paper: #ffbf24; --type: #131313; }
+.book.amber img { top: 44%; left: 10%; width: 84%; height: auto; transform: rotate(-5deg); }
+.book.amber::after { content: ""; position: absolute; bottom: 8%; inset-inline: 12%; height: 1%; background: currentColor; box-shadow: 0 -3cqw currentColor; }
+
+.label .byline { display: flex; align-items: center; justify-content: center; gap: 3cqw; }
+.label .byline svg { width: 9cqw; height: 9cqw; }
+.terrain .label .byline { justify-content: start; }
+.moon .label { top: 6%; }

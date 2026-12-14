@@ -19,9 +19,14 @@ model User {
   avatarUrl    String?
   createdAt    DateTime @default(now())
 
+  bio          String?
   sessions  Session[]
   campaigns Campaign[]
   votes     Vote[]
+  builds    Build[]
+  collaborations Collaboration[]
+  buildUpdates BuildUpdate[]
+  tokens    ApiToken[]
 }
 
 model Session {
@@ -94,4 +99,90 @@ model Commitment {
   createdAt  DateTime @default(now())
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+}
+
+// ---- Buildshelf: a library of things built with AI ----
+
+model Build {
+  id          String    @id @default(cuid())
+  userId      String
+  title       String
+  tagline     String?
+  description String?
+  status      String    @default("in_progress") // idea | in_progress | paused | shipped
+  visibility  String    @default("private") // private | public
+  madeWith    String[] // AI tools, e.g. "Claude Code", "ChatGPT"
+  stack       String[] // frameworks, APIs, MCP servers…
+  tokensBurned BigInt? // Optional cumulative total supplied by the builder
+  liveUrl     String?
+  repoUrl     String?
+  artifactUrl String?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shots   BuildShot[]
+  updates BuildUpdate[]
+  collaboration Collaboration?
+
+  @@index([userId, updatedAt])
+  @@index([visibility, updatedAt])
+}
+
+/// One cofounder slot per build. A pending invite grants no project access.
+model Collaboration {
+  id         String    @id @default(cuid())
+  buildId    String    @unique
+  userId     String
+  createdAt  DateTime  @default(now())
+  acceptedAt DateTime?
+  build      Build     @relation(fields: [buildId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, acceptedAt])
+}
+
+model BuildShot {
+  id        String   @id @default(cuid())
+  buildId   String
+  url       String
+  caption   String?
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  build Build @relation(fields: [buildId], references: [id], onDelete: Cascade)
+
+  @@index([buildId, position])
+}
+
+model BuildUpdate {
+  authorId String?
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  id        String   @id @default(cuid())
+  buildId   String
+  body      String
+  createdAt DateTime @default(now())
+
+  build Build @relation(fields: [buildId], references: [id], onDelete: Cascade)
+
+  @@index([buildId, createdAt])
+}
+
+/// Personal access tokens for the MCP server and the upload API.
+/// scope "full" = MCP; "upload:<buildId>" = short-lived screenshot upload ticket.
+model ApiToken {
+  id         String    @id @default(cuid())
+  userId     String
+  name       String
+  tokenHash  String    @unique
+  prefix     String
+  scope      String    @default("full")
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

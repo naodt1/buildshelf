@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ShipOrSkip",
-    short_name: "ShipOrSkip",
-    description: "Let builders pick which side project you finish.",
-    start_url: "/feed",
+    name: "Buildshelf",
+    short_name: "Buildshelf",
+    description: "A shelf for everything you build with AI.",
+    start_url: "/explore",
     display: "standalone",
-    background_color: "#fafaf8",
-    theme_color: "#fafaf8",
+    background_color: "#0b0b0c",
+    theme_color: "#0b0b0c",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

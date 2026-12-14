@@ -91,8 +91,8 @@ export function PostPanel({ githubMock, onClose, onPosted }: { githubMock: boole
   return (
     <>
       <div onClick={onClose} className="fixed inset-0 z-30 bg-[rgba(26,26,26,.28)]" />
-      <div role="dialog" aria-modal="true" aria-labelledby="post-heading" className="fixed top-0 right-0 bottom-0 z-31 w-[min(480px,100%)] overflow-auto overscroll-contain bg-white p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:p-6 shadow-[-12px_0_32px_rgba(0,0,0,.1)]">
-        <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 p-1 text-[22px] leading-none text-muted-2 hover:text-ink">
+      <div role="dialog" aria-modal="true" aria-labelledby="post-heading" className="fixed top-0 right-0 bottom-0 z-31 w-[min(480px,100%)] overflow-auto overscroll-contain bg-card p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:p-6 shadow-[-12px_0_32px_rgba(0,0,0,.1)]">
+        <button onClick={onClose} aria-label="Close" className="absolute top-4 right-4 p-1 text-[22px] leading-none text-muted-2 hover:text-foreground">
           ×
         </button>
         <h1 id="post-heading" className="m-0 mb-1 text-xl font-bold">
@@ -101,7 +101,7 @@ export function PostPanel({ githubMock, onClose, onPosted }: { githubMock: boole
         <p className="m-0 mb-3.5 text-sm text-muted-2">From GitHub only. In progress: not finished, not just an idea.</p>
 
         {!connected && (
-          <button onClick={connect} className="rounded-md bg-ink px-4 py-2.5 text-[15px] font-semibold text-white hover:bg-ink-hover">
+          <button onClick={connect} className="rounded-md bg-fill-3 px-4 py-2.5 text-[15px] font-semibold text-white hover:bg-outline">
             Connect GitHub
           </button>
         )}
@@ -109,7 +109,7 @@ export function PostPanel({ githubMock, onClose, onPosted }: { githubMock: boole
         {connected && (
           <>
             <div className="mb-2.5 font-semibold">Your repos</div>
-            <div className="mb-4 rounded-[10px] border border-border bg-white">
+            <div className="mb-4 rounded-[10px] border border-border bg-card">
               {!repos && !loadErr && <div className="px-3.5 py-3 text-sm text-muted-3">Loading repos…</div>}
               {loadErr && <div className="px-3.5 py-3 text-sm text-urgent">{loadErr}</div>}
               {repos?.length === 0 && <div className="px-3.5 py-3 text-sm text-muted-3">No public repos found.</div>}
@@ -120,14 +120,14 @@ export function PostPanel({ githubMock, onClose, onPosted }: { githubMock: boole
                   <label
                     key={r.fullName}
                     style={{ opacity: r.reason ? 0.55 : 1 }}
-                    className={`flex items-start gap-3 px-3.5 py-2 ${i ? "border-t border-divider" : ""} ${r.reason ? "cursor-not-allowed" : "cursor-pointer"} ${on ? "bg-green-tint-3" : ""}`}
+                    className={`flex items-start gap-3 px-3.5 py-2 ${i ? "border-t border-divider" : ""} ${r.reason ? "cursor-not-allowed" : "cursor-pointer"} ${on ? "bg-accent-wash" : ""}`}
                   >
                     <input
                       type="checkbox"
                       checked={on}
                       disabled={disabled}
                       onChange={() => setPicked((p) => (on ? p.filter((n) => n !== r.fullName) : [...p, r.fullName]))}
-                      className="mt-1 h-4 w-4 accent-green"
+                      className="mt-1 h-4 w-4 accent-ink"
                     />
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="font-semibold">{r.name}</span>
@@ -148,7 +148,7 @@ export function PostPanel({ githubMock, onClose, onPosted }: { githubMock: boole
             <div className="mb-2 font-semibold">
               Image &amp; offer <span className="text-sm font-normal text-muted-3">optional</span>
             </div>
-            <div className="rounded-[10px] border border-border bg-white">
+            <div className="rounded-[10px] border border-border bg-card">
               {picked.map((k, i) => {
                 const e = extras[k] ?? {};
                 return (
@@ -185,9 +185,9 @@ export function PostPanel({ githubMock, onClose, onPosted }: { githubMock: boole
 
         {connected && (
           <div className="mt-4 flex flex-col gap-2.5">
-            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Title (optional)" className="rounded-md border border-border bg-white px-3 py-2.5" />
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Title (optional)" className="rounded-md border border-border bg-card px-3 py-2.5" />
             <label className="flex cursor-pointer items-start gap-2.5 text-[15px]">
-              <input type="checkbox" checked={boost} onChange={() => setBoost(!boost)} className="mt-[3px] h-4 w-4 accent-green" />
+              <input type="checkbox" checked={boost} onChange={() => setBoost(!boost)} className="mt-[3px] h-4 w-4 accent-ink" />
               <span>
                 Boost for $9 <span className="text-muted-3">· pinned 48h</span>
               </span>
@@ -197,7 +197,7 @@ export function PostPanel({ githubMock, onClose, onPosted }: { githubMock: boole
                 onClick={submit}
                 disabled={cant}
                 style={{ opacity: picked.length < MIN_PROJECTS ? 0.4 : 1 }}
-                className="rounded-md bg-green px-4.5 py-2.5 text-[15px] font-semibold text-white hover:bg-green-hover"
+                className="rounded-md bg-accent px-4.5 py-2.5 text-[15px] font-semibold text-ink hover:bg-accent-hover"
               >
                 {busy ? "Posting…" : `Post${boost ? " · $9" : ""}`}
               </button>

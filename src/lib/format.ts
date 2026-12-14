@@ -37,3 +37,5 @@ export function agoShort(d: Date | string, now = Date.now()) {
   if (ms >= HOUR) return `${Math.floor(ms / HOUR)}h`;
   return `${Math.max(1, Math.floor(ms / 60_000))}m`;
 }
+
+export const dateLabel = (d: Date | string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });

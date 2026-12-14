@@ -57,7 +57,7 @@ export function CampaignView({ c, focusId }: { c: CampaignDetail; focusId?: stri
 
   return (
     <>
-      <Link href="/feed" className="mb-3 inline-block text-sm text-muted-2 no-underline hover:text-ink">
+      <Link href="/feed" className="mb-3 inline-block text-sm text-muted-2 no-underline hover:text-foreground">
         ← Back
       </Link>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -67,7 +67,7 @@ export function CampaignView({ c, focusId }: { c: CampaignDetail; focusId?: stri
         </span>
       </div>
       <div className="mt-0.5 mb-4 flex items-start justify-between gap-3">
-        <h1 className="m-0 min-w-0 text-xl leading-snug font-bold break-words">{c.title}</h1>
+        <h1 className="display m-0 min-w-0 text-[clamp(26px,4vw,36px)] break-words">{c.title}</h1>
         <ShareButton path={`/c/${c.id}`} title={c.title} />
       </div>
 
@@ -75,14 +75,14 @@ export function CampaignView({ c, focusId }: { c: CampaignDetail; focusId?: stri
         {c.projects.map((p) => {
           const v = counts[p.id];
           const isMine = mine === p.id;
-          const fill = isMine ? "var(--color-green-tint)" : v === max ? "var(--color-fill-3)" : "var(--color-fill-2)";
+          const fill = isMine ? "var(--color-accent-tint)" : v === max ? "var(--color-fill-3)" : "var(--color-fill-2)";
           const label = isMine ? "Your vote" : c.own || !c.open ? `${v} votes` : "Switch";
           return (
             <div
               key={p.id}
               id={`p-${p.id}`}
               ref={p.id === focusId ? focusRef : undefined}
-              className={`flex scroll-mt-4 flex-col overflow-hidden rounded-[10px] border bg-white ${isMine ? "border-green" : "border-border"} ${p.id === focusId ? "ring-2 ring-green/70 ring-offset-2 ring-offset-bg" : ""}`}
+              className={`flex scroll-mt-4 flex-col overflow-hidden rounded-[10px] border bg-card ${isMine ? "border-accent-edge" : "border-border"} ${p.id === focusId ? "ring-2 ring-accent-edge/70 ring-offset-2 ring-offset-bg" : ""}`}
             >
               {p.imageUrl ? (
                 <img src={p.imageUrl} alt="" className="block aspect-[16/9] w-full object-cover sm:aspect-[4/3]" />
@@ -93,19 +93,19 @@ export function CampaignView({ c, focusId }: { c: CampaignDetail; focusId?: stri
                 <span className="flex items-start justify-between gap-2">
                   <span className="flex min-w-0 items-center gap-1.5">
                     <span className="truncate font-semibold">{p.name}</span>
-                    {isMine && <span className="text-xs font-semibold text-green">✓</span>}
+                    {isMine && <span className="text-xs font-semibold text-link">✓</span>}
                   </span>
                   <ShareButton compact path={`/c/${c.id}/p/${p.id}`} title={`Vote for ${p.name}`} label={`Share ${p.name}`} />
                 </span>
                 <span className="text-sm text-pretty text-muted-2">{p.oneliner}</span>
-                <a href={`https://github.com/${p.repoFullName}`} target="_blank" rel="noopener" className="font-mono text-xs text-muted-3 no-underline hover:text-green">
+                <a href={`https://github.com/${p.repoFullName}`} target="_blank" rel="noopener" className="font-mono text-xs text-muted-3 no-underline hover:text-link">
                   github.com/{p.repoFullName} · {p.commits} commits
                 </a>
                 {p.offer && (
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="rounded bg-green-tint-2 px-1.5 py-px font-semibold text-green-text">{p.offer}</span>
+                    <span className="rounded bg-accent-soft px-1.5 py-px font-semibold text-accent-ink">{p.offer}</span>
                     {p.hasCode &&
-                      (p.promoCode ? <span className="font-mono font-bold text-ink">{p.promoCode}</span> : <span className="font-mono text-muted-3">vote for code</span>)}
+                      (p.promoCode ? <span className="font-mono font-bold text-foreground">{p.promoCode}</span> : <span className="font-mono text-muted-3">vote for code</span>)}
                   </span>
                 )}
                 {!p.offer && p.hasCode && (
@@ -118,7 +118,7 @@ export function CampaignView({ c, focusId }: { c: CampaignDetail; focusId?: stri
                     <button
                       onClick={() => gate(() => doVote(p.id), "Log in to vote.")}
                       aria-label={`Vote for ${p.name}`}
-                      className="w-full rounded-md border border-green bg-white p-2 text-sm font-semibold text-green hover:bg-green hover:text-white"
+                      className="w-full rounded-md border border-accent-edge bg-card p-2 text-sm font-semibold text-link hover:bg-accent hover:text-ink"
                     >
                       Vote
                     </button>
@@ -127,7 +127,7 @@ export function CampaignView({ c, focusId }: { c: CampaignDetail; focusId?: stri
                       onClick={() => doVote(p.id)}
                       aria-label={`${p.name}: ${label}, ${pct(v, total)}`}
                       disabled={!c.own && (!c.open || isMine)}
-                      className="relative flex w-full justify-between overflow-hidden rounded-md border border-border bg-white px-2.5 py-2 text-sm disabled:cursor-default"
+                      className="relative flex w-full justify-between overflow-hidden rounded-md border border-border bg-card px-2.5 py-2 text-sm disabled:cursor-default"
                     >
                       <span className="absolute top-0 bottom-0 left-0 transition-[width] duration-400" style={{ width: pct(v, total), background: fill }} />
                       <span className="relative text-muted-2">{label}</span>
@@ -149,14 +149,14 @@ export function CampaignView({ c, focusId }: { c: CampaignDetail; focusId?: stri
             onKeyDown={(e) => e.key === "Enter" && submitReason()}
             placeholder={`Why ${mineName}?`}
             maxLength={280}
-            className="min-w-0 flex-1 rounded-md border border-border bg-white px-2.5 py-2 text-sm"
+            className="min-w-0 flex-1 rounded-md border border-border bg-card px-2.5 py-2 text-sm"
           />
-          <button onClick={submitReason} className="rounded-md bg-ink px-3.5 py-2 text-sm font-semibold text-white hover:bg-ink-hover">
+          <button onClick={submitReason} className="rounded-md bg-fill-3 px-3.5 py-2 text-sm font-semibold text-white hover:bg-outline">
             Send
           </button>
         </div>
       )}
-      {mine && sent && <div className="mt-3.5 text-[13px] text-green">Sent</div>}
+      {mine && sent && <div className="mt-3.5 text-[13px] text-link">Sent</div>}
     </>
   );
 }

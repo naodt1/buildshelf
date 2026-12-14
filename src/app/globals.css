@@ -1,53 +1,108 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, Menlo, monospace;
+  --font-sans: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  --color-ink: #1a1a1a;
-  --color-ink-hover: #333;
-  --color-bg: #fafaf8;
-  --color-card: #fff;
-  --color-border: #e6e6e2;
-  --color-divider: #eeeeea;
-  --color-outline: #d6d6d0;
-  --color-dash: #c8c8c2;
-  --color-muted: #55554f;
-  --color-muted-2: #6b6b66;
-  --color-muted-3: #8a8a84;
-  --color-faint: #b5b5ae;
-  --color-fill: #f0f0ec;
-  --color-fill-2: #f4f4f0;
-  --color-fill-3: #ecece6;
-  --color-green: #2f7a4a;
-  --color-green-hover: #256a3e;
-  --color-green-tint: #d4ecdc;
-  --color-green-tint-2: #e7f4ec;
-  --color-green-tint-3: #f3faf5;
-  --color-green-text: #1f5c36;
-  --color-boost: #fff4cc;
-  --color-boost-text: #6b5400;
-  --color-urgent: #b3261e;
-  --color-urgent-bg: #fdecea;
+  /* Showcase */
+  --color-ink: #111112;
+  --color-ink-hover: #2c2c2e;
+  --color-board: #0b0b0c;
+  --color-board-raised: #1c1c1e;
+  --color-board-line: #363638;
+  --color-board-text: #dededf;
+  --color-board-muted: #aaa9ad;
+
+  /* Content surfaces */
+  --color-bg: #0b0b0c;
+  --color-foreground: #faf9f7;
+  --color-card: #18181a;
+  --color-border: #323235;
+  --color-divider: #2c2c2f;
+  --color-outline: #4a4a4d;
+  --color-dash: #515154;
+  --color-muted: #c9c8ca;
+  --color-muted-2: #b6b5b7;
+  --color-muted-3: #a09fa4;
+  --color-faint: #808084;
+  --color-fill: #2c2c2f;
+  --color-fill-2: #222224;
+  --color-fill-3: #39393c;
+
+  /* Signal amber */
+  --color-accent: #ffbf24;
+  --color-accent-hover: #ffcf53;
+  --color-accent-tint: #ffbf2444;
+  --color-accent-soft: #392d13;
+  --color-accent-wash: #242014;
+  --color-accent-ink: #ffda79;
+  --color-accent-edge: #fbbb23;
+  --color-link: #ffca47;
+
+  --color-boost: #392d13;
+  --color-boost-text: #ffda79;
+  --color-urgent: #ff938b;
+  --color-urgent-bg: #3c2122;
 }
 
 @layer base {
   * { box-sizing: border-box; }
+  html { color-scheme: dark; scrollbar-color: #848487 transparent; }
+  a, button { transition: color .18s, background-color .18s, border-color .18s, box-shadow .18s, transform .18s; }
+  :is(button:enabled, a).bg-accent:hover { background-color: var(--color-accent-hover); box-shadow: 0 5px 16px -6px #ffbf2466; }
+  :is(button:enabled, a).bg-accent:active { transform: scale(.97); }
   body {
     margin: 0;
     background: var(--color-bg);
-    color: var(--color-ink);
+    color: var(--color-foreground);
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--color-foreground);
+    accent-color: var(--color-accent);
   }
-  a { color: var(--color-ink); }
-  a:hover { color: var(--color-green); }
-  button, input, textarea { font: inherit; color: inherit; }
+  a { color: var(--color-foreground); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { color: var(--color-link); }
+  button, input, textarea, select { font: inherit; color: inherit; }
   button { cursor: pointer; }
+  button:enabled.bg-card:hover { border-color: var(--color-accent); }
+  input::placeholder, textarea::placeholder { color: var(--color-muted-3); }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
-  ::selection { background: var(--color-green-tint); }
+  :focus-visible { outline: 3px solid #ffbf24; outline-offset: 4px; }
+  ::selection { background: var(--color-accent); color: var(--color-ink); }
+  h1, h2, h3 { text-wrap: balance; }
+  code, kbd, pre, .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@utility display {
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+@utility pegboard {
+  background-color: var(--color-board);
+  color: var(--color-board-text);
+  scrollbar-color: #737378 transparent;
+}
+
+/* Hang tag: a punched hole on the left edge. */
+@utility hang-tag {
+  position: relative;
+  padding-left: 18px;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.35;
+  }
 }
 
 /* Unlayered on purpose: stops iOS Safari zooming into inputs under 16px. */
@@ -57,3 +112,21 @@
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes connect-signal {
+  from { transform: translateX(-44px); opacity: 0; }
+  20%, 80% { opacity: 1; }
+  to { transform: translateX(46px); opacity: 0; }
+}
+.connection-signal { animation: connect-signal 1.65s ease-in-out 2; }
+html { scroll-padding-top: 128px; }
+@media (min-width: 768px) { html { scroll-padding-top: 84px; } }
+html:has(dialog[open]) { overflow: hidden; }

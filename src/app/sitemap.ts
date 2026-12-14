@@ -8,6 +8,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const base = appUrl();
   const now = new Date();
+  const [builds, people] = await Promise.all([
+    db.build.findMany({ where: { visibility: "public" }, select: { id: true, updatedAt: true }, orderBy: { updatedAt: "desc" }, take: 5000 }),
+    db.user.findMany({ where: { builds: { some: { visibility: "public" } } }, select: { handle: true }, take: 5000 }),
+  ]);
   const campaigns = await db.campaign.findMany({
     select: { id: true, createdAt: true, closesAt: true, status: true, projects: { select: { id: true } } },
     orderBy: { createdAt: "desc" },
@@ -15,7 +19,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
   return [
     { url: base, changeFrequency: "daily", priority: 1, lastModified: now },
-    { url: `${base}/feed`, changeFrequency: "hourly", priority: 0.9, lastModified: now },
+    { url: `${base}/explore`, changeFrequency: "hourly", priority: 0.9, lastModified: now },
+    { url: `${base}/connect`, changeFrequency: "monthly", priority: 0.6 },
+    ...builds.map((b) => ({ url: `${base}/b/${b.id}`, lastModified: b.updatedAt, changeFrequency: "weekly" as const, priority: 0.7 })),
+    ...people.map((p) => ({ url: `${base}/u/${p.handle}`, changeFrequency: "weekly" as const, priority: 0.5 })),
+    { url: `${base}/feed`, changeFrequency: "hourly", priority: 0.7, lastModified: now },
     { url: `${base}/feed?sort=new`, changeFrequency: "hourly", priority: 0.6 },
     { url: `${base}/feed?sort=ending`, changeFrequency: "hourly", priority: 0.6 },
     { url: `${base}/leaderboards`, changeFrequency: "daily", priority: 0.7 },

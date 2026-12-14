@@ -24,7 +24,7 @@ export async function ogOptions() {
   return { ...OG_SIZE, fonts: await ogFonts() };
 }
 
-const C = { ink: "#1a1a1a", bg: "#fafaf8", border: "#e6e6e2", fill: "#f0f0ec", muted: "#6b6b66", faint: "#b5b5ae", green: "#2f7a4a", tint: "#e7f4ec", greenText: "#1f5c36" };
+const C = { ink: "#0b0b0c", bg: "#f6f6f3", border: "#e4e4df", fill: "#efefeb", muted: "#64645f", faint: "#b3b3ac", green: "#ffbf24", tint: "#ffedb9", greenText: "#593b00", board: "#0b0b0c", boardText: "#d6d6d0" };
 export { C as OG_COLORS };
 
 /** Satori renders PNG, JPEG and GIF. Returns a data URL, or null for anything else. */
@@ -50,18 +50,21 @@ export async function ogImage(url: string | null): Promise<string | null> {
 export function Mark({ size = 44 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32">
-      <rect width="32" height="32" rx="8" fill={C.green} />
-      <path d="M9 18.5 16 11.5l7 7" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M10.5 23.5h11" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" opacity=".55" />
+      <g fill={C.green}>
+        <rect x="2" y="6" width="6" height="19" rx="1.3" />
+        <rect x="10" y="2" width="6" height="23" rx="1.3" />
+        <rect x="18" y="5" width="6" height="20" rx="1.3" transform="rotate(-15 18 5)" />
+        <rect x="1" y="27" width="30" height="3" rx="1.5" />
+      </g>
     </svg>
   );
 }
 
-export function Brand({ size = 30 }: { size?: number }) {
+export function Brand({ size = 30, dark }: { size?: number; dark?: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
       <Mark size={size + 14} />
-      <div style={{ fontSize: size, fontWeight: 700, color: C.ink, fontFamily: "Geist Mono" }}>shiporskip</div>
+      <div style={{ fontSize: size, fontWeight: 700, color: dark ? "#fff" : C.ink }}>buildshelf</div>
     </div>
   );
 }

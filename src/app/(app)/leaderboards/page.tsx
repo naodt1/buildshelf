@@ -1,3 +1,4 @@
+import { ShipTabs } from "@/components/ShipTabs";
 import Link from "next/link";
 import { getBoard, type Board } from "@/lib/queries";
 
@@ -19,16 +20,17 @@ export default async function LeaderboardsPage({ searchParams }: PageProps<"/lea
   const rows = await getBoard(tab.key);
 
   return (
-    <div className="max-w-[680px]">
-      <h1 className="m-0 mb-1 text-xl font-bold">Leaderboards</h1>
-      <div className="mt-2.5 mb-3 flex w-max max-w-full flex-wrap gap-1 rounded-lg bg-fill p-1">
+    <div className="mx-auto max-w-[820px]">
+      <ShipTabs />
+      <h1 className="display m-0 mb-1 text-[clamp(34px,4vw,48px)]">Leaderboards</h1>
+      <div className="mt-5 mb-4 flex flex-wrap gap-4 border-b border-divider sm:gap-6">
         {TABS.map((t) => {
           const on = t.key === tab.key;
           return (
             <Link
               key={t.key}
               href={t.key === "shipped" ? "/leaderboards" : `/leaderboards?tab=${t.key}`}
-              className={`rounded-md px-3.5 py-1.5 text-[15px] no-underline hover:text-ink ${on ? "bg-white font-semibold shadow-[0_1px_2px_rgba(0,0,0,.08)]" : ""}`}
+              className={`border-b-2 py-2 text-sm font-semibold no-underline hover:text-foreground ${on ? "text-accent border-accent" : "border-transparent text-muted-2"}`}
             >
               {t.label}
             </Link>
@@ -36,11 +38,11 @@ export default async function LeaderboardsPage({ searchParams }: PageProps<"/lea
         })}
       </div>
       <p className="m-0 mb-3 text-sm text-muted-3">{tab.note}</p>
-      <div className="rounded-[10px] border border-border bg-white">
+      <div className="rounded-[10px] border border-border bg-card">
         {rows.length === 0 && <p className="m-0 px-3.5 py-5 text-center text-sm text-muted-2">Nothing here yet.</p>}
         {rows.map((r, i) => (
           <div key={i} className={`grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 px-3.5 py-2 ${i ? "border-t border-divider" : ""}`}>
-            <span className={`font-mono text-sm font-bold ${i < 3 ? "text-green" : "text-muted-3"}`}>{i + 1}</span>
+            <span className={`font-mono text-sm font-bold ${i < 3 ? "text-link" : "text-muted-3"}`}>{i + 1}</span>
             <span className="flex min-w-0 flex-wrap items-baseline gap-2">
               <span className="font-semibold">{r.title}</span>
               {r.sub && <span className="text-sm text-muted-3">{r.sub}</span>}
