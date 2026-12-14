@@ -155,6 +155,12 @@ export function AuthModal({
             {signupMode ? "Create account" : "Log in"}
           </button>
         </form>
+        {signupMode && (
+          <p className="m-0 mt-3 text-center text-[13px] text-muted-3">
+            By signing up you agree to the <a href="/terms" target="_blank" className="underline hover:text-accent">Terms</a> and{" "}
+            <a href="/privacy" target="_blank" className="underline hover:text-accent">Privacy Policy</a>.
+          </p>
+        )}
         <p className="m-0 mt-4.5 text-center text-sm text-muted-2">
           {signupMode ? "Already have an account?" : "New to Buildshelf?"}{" "}
           <button onClick={switchMode} className="p-0 text-sm font-semibold text-link">

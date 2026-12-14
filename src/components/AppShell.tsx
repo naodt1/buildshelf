@@ -8,7 +8,7 @@ import type { PublicUser } from "@/lib/auth";
 import { AppContext, type AppCtx, type AuthMode } from "./AppContext";
 import { AuthModal } from "./AuthModal";
 import { Avatar } from "./Avatar";
-import { Compass, Shelf, Plus, SignOut, Trophy } from "./icons";
+import { Compass, Gear, Shelf, Plus, SignOut, Trophy } from "./icons";
 import { TechIcon } from "./TechIcon";
 import { SiteFooter } from "./SiteFooter";
 import { Logo } from "./Logo";
@@ -16,7 +16,7 @@ import { PostPanel } from "./PostPanel";
 
 type Builder = { id: string; handle: string; avatarUrl: string | null };
 
-export function AppShell({ user, invites, topBuilders, githubMock, githubEnabled, children }: { user: PublicUser | null; invites: number; topBuilders: Builder[]; githubMock: boolean; githubEnabled: boolean; children: React.ReactNode }) {
+export function AppShell({ user, invites, topBuilders, githubMock, githubEnabled, boostEnabled, children }: { user: PublicUser | null; invites: number; topBuilders: Builder[]; githubMock: boolean; githubEnabled: boolean; boostEnabled: boolean; children: React.ReactNode }) {
   const router = useRouter();
   const home = usePathname() === "/";
   const [me, setMe] = useState(user);
@@ -106,6 +106,9 @@ export function AppShell({ user, invites, topBuilders, githubMock, githubEnabled
                   <Link href={`/u/${me.handle}`} className="flex items-center rounded-full hover:ring-2 hover:ring-accent" aria-label="Your profile" title={`@${me.handle}`}>
                     <Avatar handle={me.handle} url={me.avatarUrl} size={32} />
                   </Link>
+                  <Link href="/settings" className="grid size-8 place-items-center text-board-muted hover:text-white max-[400px]:hidden" aria-label="Settings" title="Settings">
+                    <Gear size={18} />
+                  </Link>
                   <button onClick={doLogout} className="grid size-8 place-items-center text-board-muted hover:text-white" aria-label="Log out" title="Log out">
                     <SignOut size={18} />
                   </button>
@@ -127,6 +130,7 @@ export function AppShell({ user, invites, topBuilders, githubMock, githubEnabled
         {postOpen && (
           <PostPanel
             githubMock={githubMock}
+            boostEnabled={boostEnabled}
             onClose={() => setPostOpen(false)}
             onPosted={(id) => {
               setPostOpen(false);

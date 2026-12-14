@@ -8,7 +8,7 @@ import type { MyCampaign } from "@/lib/queries";
 import { useApp } from "./AppContext";
 import { ShareButton } from "./ShareButton";
 
-export function MyProjects({ campaigns, selectedId }: { campaigns: MyCampaign[]; selectedId?: string }) {
+export function MyProjects({ campaigns, selectedId, boostEnabled }: { campaigns: MyCampaign[]; selectedId?: string; boostEnabled: boolean }) {
   const { openPost, toast } = useApp();
   const [busy, start] = useTransition();
 
@@ -99,7 +99,7 @@ export function MyProjects({ campaigns, selectedId }: { campaigns: MyCampaign[];
               </button>
             </>
           )}
-          {mb.open && !mb.boosted && (
+          {boostEnabled && mb.open && !mb.boosted && (
             <button disabled={busy} onClick={doBoost} className="rounded-md border border-outline bg-card px-3.5 py-2 text-[15px]">
               Boost for $9
             </button>

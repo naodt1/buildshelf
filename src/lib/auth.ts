@@ -33,6 +33,12 @@ export async function destroySession() {
   jar.delete(COOKIE);
 }
 
+/** Hashed id of this request's session ("" if none). */
+export async function currentSessionId() {
+  const token = (await cookies()).get(COOKIE)?.value;
+  return token ? hashToken(token) : "";
+}
+
 /** The logged-in user for this request, or null. */
 export const getUser = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;

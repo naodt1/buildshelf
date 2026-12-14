@@ -5,7 +5,8 @@ import { checkPassword, createSession, destroySession, getUser, hashPassword, pu
 import { CAMPAIGN_DAYS, EMAIL_RE, HANDLE_RE, MAX_PROJECTS, MIN_PASSWORD, MIN_PROJECTS } from "@/lib/config";
 import { db } from "@/lib/db";
 import { getRepo, listRepos, mockMode, type Repo } from "@/lib/github";
-import { applyBoost, boostCheckoutUrl, stripeEnabled } from "@/lib/stripe";
+import { allow, clientIp } from "@/lib/ratelimit";
+import { applyBoost, boostAvailable, boostCheckoutUrl, stripeEnabled } from "@/lib/stripe";
 import { isOurImageUrl } from "@/lib/upload";
 
 type Field = "handle" | "email" | "pw";
@@ -40,6 +41,8 @@ export async function signup(input: { handle: string; email: string; pw: string 
   if (!HANDLE_RE.test(handle)) return { ok: false, field: "handle", error: "Use 2+ letters, numbers, _ . or -" };
   if (!EMAIL_RE.test(email)) return { ok: false, field: "email", error: "Enter a valid email" };
   if (input.pw.length < MIN_PASSWORD) return { ok: false, field: "pw", error: "At least 8 characters" };
+  if (input.pw.length > 200) return { ok: false, field: "pw", error: "That password is too long" };
+  if (!(await allow(`signup:${await clientIp()}`, 5, 3600))) return { ok: false, field: "email", error: "Too many sign-ups from here. Try again in an hour." };
   if (await db.user.findUnique({ where: { handle } })) return { ok: false, field: "handle", error: "That username is taken" };
   if (await db.user.findUnique({ where: { email } })) return { ok: false, field: "email", error: "An account with this email exists" };
   const user = await db.user.create({ data: { handle, email, passwordHash: await hashPassword(input.pw) } });
@@ -50,6 +53,9 @@ export async function signup(input: { handle: string; email: string; pw: string 
 export async function login(input: { email: string; pw: string }): Promise<AuthResult> {
   const email = input.email.trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return { ok: false, field: "email", error: "Enter a valid email" };
+  const ip = await clientIp();
+  if (!(await allow(`login:${ip}`, 20, 900)) || !(await allow(`login:${email}`, 10, 900)))
+    return { ok: false, field: "pw", error: "Too many attempts. Wait 15 minutes and try again." };
   const user = await db.user.findUnique({ where: { email } });
   if (!user?.passwordHash || !(await checkPassword(input.pw, user.passwordHash)))
     return { ok: false, field: "pw", error: "Wrong email or password" };
@@ -84,6 +90,7 @@ export async function vote(campaignId: string, projectId: string) {
 export async function sendReason(campaignId: string, text: string) {
   return attempt(async () => {
     const u = await requireUser();
+    if (!(await allow(`reason:${u.id}`, 30, 3600))) throw new Fail("You're doing that a lot. Try again later.");
     const reason = text.trim().slice(0, 280);
     if (!reason) return;
     const v = await db.vote.findUnique({ where: { userId_campaignId: { userId: u.id, campaignId } } });
@@ -116,6 +123,8 @@ export async function publish(input: { title: string; boost: boolean; items: Pub
   const u = await getUser();
   if (!u) return { ok: false, error: "Log in first" };
   if (!u.githubLogin) return { ok: false, error: "Connect GitHub first" };
+  if (input.boost && !boostAvailable()) return { ok: false, error: "Boosts aren't available yet" };
+  if (!(await allow(`publish:${u.id}`, 5, 86400))) return { ok: false, error: "You can start 5 votes a day. Try again tomorrow." };
   const names = [...new Set(input.items.map((i) => i.repoFullName))];
   if (names.length !== input.items.length) return { ok: false, error: "Duplicate repo" };
   if (names.length < MIN_PROJECTS || names.length > MAX_PROJECTS) return { ok: false, error: `Pick ${MIN_PROJECTS}–${MAX_PROJECTS} repos` };
@@ -179,6 +188,7 @@ export async function boost(campaignId: string): Promise<ActionResult & { checko
       checkoutUrl = await boostCheckoutUrl(c.id, u.id);
       return;
     }
+    if (!boostAvailable()) throw new Fail("Boosts aren't available yet");
     await applyBoost(c.id);
     refresh();
   });

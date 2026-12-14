@@ -2,6 +2,7 @@
 // Connect: claude mcp add --transport http buildshelf <origin>/api/mcp --header "Authorization: Bearer <token>"
 import { BuildError } from "@/lib/builds";
 import { SERVER_INSTRUCTIONS, TOOLS, toolList } from "@/lib/mcp-tools";
+import { allow, clientIp } from "@/lib/ratelimit";
 import { bearer, userForToken } from "@/lib/tokens";
 
 export const maxDuration = 60;
@@ -29,8 +30,10 @@ function unauthorized() {
 }
 
 export async function POST(req: Request) {
+  if (!(await allow(`mcp-ip:${await clientIp(req.headers)}`, 300, 60))) return Response.json(err(null, -32000, "Rate limited, slow down"), { status: 429 });
   const user = await userForToken(bearer(req));
   if (!user) return unauthorized();
+  if (!(await allow(`mcp:${user.id}`, 120, 60))) return Response.json(err(null, -32000, "Rate limited: max 120 calls a minute"), { status: 429 });
 
   let body: unknown;
   try {

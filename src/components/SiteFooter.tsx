@@ -6,7 +6,7 @@ import { ArrowUp } from "./icons";
 const groups = [
   ["Builds", [["Explore", "/explore"], ["My shelf", "/shelf"], ["Connect Claude", "/connect"]]],
   ["Community", [["Ship or skip", "/feed"], ["Leaderboards", "/leaderboards"], ["My campaigns", "/me"]]],
-  ["Buildshelf", [["About", "/about"], ["How it works", "/#how"], ["Brand kit", "/brand"]]],
+  ["Buildshelf", [["About", "/about"], ["How it works", "/#how"], ["Privacy", "/privacy"], ["Terms", "/terms"]]],
 ] as const;
 
 export function SiteFooter({ builders }: { builders: { id: string; handle: string; avatarUrl: string | null }[] }) {
@@ -39,7 +39,11 @@ export function SiteFooter({ builders }: { builders: { id: string; handle: strin
           </nav>
         </div>
         <div className="flex items-center justify-between border-t border-divider py-4 text-sm text-muted-3">
-          <span>© {new Date().getFullYear()} Buildshelf</span>
+          <span className="flex flex-wrap gap-x-4">
+            <span>© {new Date().getFullYear()} Buildshelf</span>
+            <Link href="/brand" className="hover:text-accent">Brand kit</Link>
+            <Link href="/settings" className="hover:text-accent">Settings</Link>
+          </span>
           <a href="#top" className="group flex items-center gap-2 py-2 text-muted-2 hover:text-accent">Back to top <ArrowUp className="transition-transform group-hover:-translate-y-0.5" /></a>
         </div>
       </div>

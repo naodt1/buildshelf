@@ -130,3 +130,10 @@
 html { scroll-padding-top: 128px; }
 @media (min-width: 768px) { html { scroll-padding-top: 84px; } }
 html:has(dialog[open]) { overflow: hidden; }
+
+/* Long-form legal pages */
+.legal h2 { margin: 2.5rem 0 0.75rem; font-size: 1.2rem; font-weight: 700; color: var(--color-foreground); }
+.legal p + p { margin-top: 0.9rem; }
+.legal ul { margin: 0.75rem 0; padding-left: 1.25rem; list-style: disc; }
+.legal li + li { margin-top: 0.4rem; }
+.legal b { color: var(--color-foreground); font-weight: 600; }

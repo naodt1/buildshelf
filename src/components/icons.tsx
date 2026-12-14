@@ -98,6 +98,10 @@ export const SignOut = ({ size, className }: P) => (
   <svg {...stroke(size)} className={className}><path d="M6.5 2H2v12h4.5M6 8h8m-3-3 3 3-3 3" /></svg>
 );
 
+export const Gear = ({ size, className }: P) => (
+  <svg {...stroke(size)} className={className}><circle cx="8" cy="8" r="2.2" /><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3" /></svg>
+);
+
 export const People = ({ size, className }: P) => (
   <svg {...stroke(size, 1.4)} className={className}>
     <circle cx="6" cy="5" r="2.7" /><path d="M1 14v-1a4 4 0 0 1 4-3h2a4 4 0 0 1 4 3v1M11 2.5a2.7 2.7 0 0 1 0 5.1M12 10a4 4 0 0 1 3 4" />

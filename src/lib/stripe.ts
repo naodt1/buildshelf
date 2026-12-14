@@ -4,6 +4,8 @@ import { appUrl, BOOST_HOURS, BOOST_PRICE_CENTS } from "./config";
 import { db } from "./db";
 
 export const stripeEnabled = () => !!process.env.STRIPE_SECRET_KEY;
+/** Paid boosts need Stripe in production; in development they apply for free. */
+export const boostAvailable = () => stripeEnabled() || process.env.NODE_ENV !== "production";
 
 let client: Stripe | null = null;
 export function stripe() {

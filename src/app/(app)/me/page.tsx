@@ -3,6 +3,7 @@ import { ShipTabs } from "@/components/ShipTabs";
 import { MyProjects } from "@/components/MyProjects";
 import { getUser } from "@/lib/auth";
 import { getMyCampaigns } from "@/lib/queries";
+import { boostAvailable } from "@/lib/stripe";
 
 export const metadata = { title: "My campaigns", robots: { index: false, follow: false } };
 
@@ -14,7 +15,7 @@ export default async function MePage({ searchParams }: PageProps<"/me">) {
   return (
     <div className="mx-auto max-w-[820px]">
       <ShipTabs />
-      <MyProjects campaigns={campaigns} selectedId={typeof sel === "string" ? sel : undefined} />
+      <MyProjects campaigns={campaigns} selectedId={typeof sel === "string" ? sel : undefined} boostEnabled={boostAvailable()} />
     </div>
   );
 }

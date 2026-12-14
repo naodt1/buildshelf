@@ -10,7 +10,7 @@ import { useApp } from "./AppContext";
 
 type Extra = { preview?: string; imageUrl?: string; uploading?: boolean; offer?: string; code?: string };
 
-export function PostPanel({ githubMock, onClose, onPosted }: { githubMock: boolean; onClose: () => void; onPosted: (id: string) => void }) {
+export function PostPanel({ githubMock, boostEnabled, onClose, onPosted }: { githubMock: boolean; boostEnabled: boolean; onClose: () => void; onPosted: (id: string) => void }) {
   const { user, toast } = useApp();
   const connected = !!user?.github;
   const [repos, setRepos] = useState<Repo[] | null>(null);
@@ -186,12 +186,14 @@ export function PostPanel({ githubMock, onClose, onPosted }: { githubMock: boole
         {connected && (
           <div className="mt-4 flex flex-col gap-2.5">
             <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Title (optional)" className="rounded-md border border-border bg-card px-3 py-2.5" />
-            <label className="flex cursor-pointer items-start gap-2.5 text-[15px]">
-              <input type="checkbox" checked={boost} onChange={() => setBoost(!boost)} className="mt-[3px] h-4 w-4 accent-ink" />
-              <span>
-                Boost for $9 <span className="text-muted-3">· pinned 48h</span>
-              </span>
-            </label>
+            {boostEnabled && (
+              <label className="flex cursor-pointer items-start gap-2.5 text-[15px]">
+                <input type="checkbox" checked={boost} onChange={() => setBoost(!boost)} className="mt-[3px] h-4 w-4 accent-ink" />
+                <span>
+                  Boost for $9 <span className="text-muted-3">· pinned 48h</span>
+                </span>
+              </label>
+            )}
             <div className="flex flex-wrap items-center gap-3.5">
               <button
                 onClick={submit}

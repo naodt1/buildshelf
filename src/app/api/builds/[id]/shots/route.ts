@@ -1,5 +1,6 @@
 import { addShot, BuildError } from "@/lib/build-ops";
 import { getUser } from "@/lib/auth";
+import { allow } from "@/lib/ratelimit";
 import { bearer, userForToken } from "@/lib/tokens";
 
 export const maxDuration = 60;
@@ -11,6 +12,7 @@ export async function POST(req: Request, { params }: RouteContext<"/api/builds/[
   const token = bearer(req);
   const user = token ? await userForToken(token, `upload:${id}`) : await getUser();
   if (!user) return Response.json({ error: "Not signed in, or the upload ticket expired. Ask for a new one." }, { status: 401 });
+  if (!(await allow(`shots:${user.id}`, 60, 3600))) return Response.json({ error: "Upload limit reached (60 an hour). Try again later." }, { status: 429 });
 
   let form: FormData;
   try {

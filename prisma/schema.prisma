@@ -186,3 +186,10 @@ model ApiToken {
 
   @@index([userId])
 }
+
+/// Fixed-window counters for rate limiting (login attempts, uploads, API calls).
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
